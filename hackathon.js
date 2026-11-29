@@ -110,7 +110,7 @@ form.addEventListener("submit", async (e) => {
     last_name: data.leaderLastName,
     email: data.leaderEmail,
     phone: data.leaderPhone.replace(/\s+/g, ""),
-    organization: null,
+    organization: "Non spécifié",
     role: "Leader",
     participation: "hackathon",
     team_name: data.teamName,
