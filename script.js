@@ -170,7 +170,12 @@ form.addEventListener("submit", async (e) => {
     const { error } = await supabaseClient.from("registrations").insert([payload]);
     if (error) {
       if (error.code === "23505") {
-        setError("email", "Cet email est déjà inscrit.");
+        const msg = (error.message || "").toLowerCase();
+        if (msg.includes("team_name") || msg.includes("équipe") || msg.includes("team")) {
+          setError("teamName", "Ce nom d'équipe est déjà utilisé. Choisissez un autre nom.");
+        } else {
+          setError("email", "Cet email est déjà inscrit.");
+        }
       } else if (error.code === "23514") {
         // fallback for check constraint on participation
         const retry = await supabaseClient.from("registrations").insert([{ ...payload, participation: data.participation }]);

@@ -127,8 +127,14 @@ form.addEventListener("submit", async (e) => {
       ({ error } = await supabaseClient.from("registrations").insert([basePayload]));
     }
     if (error) {
-      if (error.code === "23505") setError("leaderEmail", "Cet email est déjà inscrit.");
-      else throw error;
+      if (error.code === "23505") {
+        const msg = (error.message || "").toLowerCase();
+        if (msg.includes("team_name") || msg.includes("équipe") || msg.includes("team")) {
+          setError("teamName", "Ce nom d'équipe est déjà utilisé. Choisissez un autre nom.");
+        } else {
+          setError("leaderEmail", "Cet email est déjà inscrit.");
+        }
+      } else throw error;
       return;
     }
     showSuccess(data);
