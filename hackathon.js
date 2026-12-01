@@ -3,6 +3,31 @@ const SUPABASE_ANON_KEY = "sb_publishable_Mues8yxgDoVS3k-QEgR_mQ_y-wkIp4R";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+function missingColumnFromError(message) {
+  if (!message) return null;
+  const m1 = message.match(/Could not find the '([^']+)' column/i);
+  if (m1) return m1[1];
+  const m2 = message.match(/column "([^"]+)" of relation "[^"]+" does not exist/i);
+  if (m2) return m2[1];
+  return null;
+}
+
+// Insert resilient to schema differences: drop any column reported missing and retry.
+async function insertRegistration(payload) {
+  const candidate = { ...payload };
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const { error } = await supabaseClient.from("registrations").insert([candidate]);
+    if (!error) return { error: null, payload: candidate };
+    const missing = missingColumnFromError(error.message);
+    if (missing && Object.prototype.hasOwnProperty.call(candidate, missing)) {
+      delete candidate[missing];
+      continue;
+    }
+    return { error, payload: candidate };
+  }
+  return { error: new Error("Trop de colonnes manquantes dans la table registrations."), payload: candidate };
+}
+
 const form = document.getElementById("hackathonForm");
 const successMessage = document.getElementById("successMessage");
 const successName = document.getElementById("successName");
@@ -105,7 +130,7 @@ form.addEventListener("submit", async (e) => {
   submitBtn.textContent = "Envoi en cours...";
 
   const notes = `Tél réserve: ${data.leaderPhone2} | Membres: ${data.member1}, ${data.member2}`;
-  const basePayload = {
+  const payload = {
     first_name: data.leaderFirstName,
     last_name: data.leaderLastName,
     email: data.leaderEmail,
@@ -115,17 +140,15 @@ form.addEventListener("submit", async (e) => {
     participation: "hackathon",
     team_name: data.teamName,
     team_size: "3",
-    challenge: null,
     notes,
     consent: data.consent,
+    member1: data.member1,
+    member2: data.member2,
+    member3: null,
   };
-  const payloadWithMembers = { ...basePayload, member1: data.member1, member2: data.member2, member3: null };
 
   try {
-    let { error } = await supabaseClient.from("registrations").insert([payloadWithMembers]);
-    if (error && /member1|member2|member3|column/i.test(error.message || "")) {
-      ({ error } = await supabaseClient.from("registrations").insert([basePayload]));
-    }
+    const { error } = await insertRegistration(payload);
     if (error) {
       if (error.code === "23505") {
         const msg = (error.message || "").toLowerCase();
@@ -134,8 +157,9 @@ form.addEventListener("submit", async (e) => {
         } else {
           setError("leaderEmail", "Cet email est déjà inscrit.");
         }
-      } else throw error;
-      return;
+        return;
+      }
+      throw error;
     }
     showSuccess(data);
   } catch (err) {

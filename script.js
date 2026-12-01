@@ -4,6 +4,31 @@ const STORAGE_KEY = "techday-sidi-bouzid-2026-registrations";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+function missingColumnFromError(message) {
+  if (!message) return null;
+  const m1 = message.match(/Could not find the '([^']+)' column/i);
+  if (m1) return m1[1];
+  const m2 = message.match(/column "([^"]+)" of relation "[^"]+" does not exist/i);
+  if (m2) return m2[1];
+  return null;
+}
+
+// Insert resilient to schema differences: drop any column reported missing and retry.
+async function insertRegistration(payload) {
+  const candidate = { ...payload };
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const { error } = await supabaseClient.from("registrations").insert([candidate]);
+    if (!error) return { error: null, payload: candidate };
+    const missing = missingColumnFromError(error.message);
+    if (missing && Object.prototype.hasOwnProperty.call(candidate, missing)) {
+      delete candidate[missing];
+      continue;
+    }
+    return { error, payload: candidate };
+  }
+  return { error: new Error("Trop de colonnes manquantes dans la table registrations."), payload: candidate };
+}
+
 const form = document.getElementById("registrationForm");
 const successMessage = document.getElementById("successMessage");
 const successName = document.getElementById("successName");
@@ -161,14 +186,20 @@ form.addEventListener("submit", async (e) => {
     participation: participationForDb,
     team_name: data.teamName || null,
     team_size: data.participation === "hackathon" ? "3" : null,
-    challenge: null,
     notes: notes || null,
     consent: data.consent,
   };
 
   try {
-    const { error } = await supabaseClient.from("registrations").insert([payload]);
-    if (error) {
+    let result = await insertRegistration(payload);
+
+    // fallback for old check constraint on participation
+    if (result.error && result.error.code === "23514") {
+      result = await insertRegistration({ ...payload, participation: data.participation });
+    }
+
+    if (result.error) {
+      const error = result.error;
       if (error.code === "23505") {
         const msg = (error.message || "").toLowerCase();
         if (msg.includes("team_name") || msg.includes("équipe") || msg.includes("team")) {
@@ -176,14 +207,9 @@ form.addEventListener("submit", async (e) => {
         } else {
           setError("email", "Cet email est déjà inscrit.");
         }
-      } else if (error.code === "23514") {
-        // fallback for check constraint on participation
-        const retry = await supabaseClient.from("registrations").insert([{ ...payload, participation: data.participation }]);
-        if (retry.error) throw retry.error;
-      } else {
-        throw error;
+        return;
       }
-      if (error && error.code !== "23514") return;
+      throw error;
     }
 
     const entry = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), ...data, createdAt: new Date().toISOString() };
