@@ -176,7 +176,15 @@
         </div>
         <div class="register-grid">
           <div class="form-card">
-            <form id="registrationForm" novalidate>
+            <div id="closedNotice" class="closed-notice">
+              <span class="closed-badge">Inscription fermée</span>
+              <h3>La formation n'est plus ouverte aux inscriptions</h3>
+              <p>Seules les inscriptions au hackathon restent ouvertes jusqu'au vendredi.</p>
+              <a href="hackathon.html" class="btn">S'inscrire au hackathon</a>
+              <p class="form-note">Tout participant inscrit à une équipe hackathon est automatiquement inscrit à la conférence.</p>
+            </div>
+
+            <form id="registrationForm" class="hidden" novalidate>
               <div class="form-row">
                 <label class="field">
                   <span>Prénom <span class="req">*</span></span>
@@ -216,8 +224,14 @@
               <fieldset class="field">
                 <legend>Participation <span class="req">*</span></legend>
                 <div class="choice-group">
-                  <label class="choice"><input type="radio" name="participation" value="formation" required><span>Formation uniquement</span></label>
+                  <label class="choice choice-disabled" aria-disabled="true">
+                    <input type="radio" name="participation" value="formation" disabled>
+                    <span>Formation uniquement <small class="choice-closed">(fermée)</small></span>
+                  </label>
                   <a class="choice choice-link" href="hackathon.html"><span>Formation + Hackathon</span></a>
+                </div>
+                <div class="notice-box notice-box-warning" style="margin-top:0.75rem;margin-bottom:0;">
+                  Les inscriptions à la formation seule sont fermées. Seules les inscriptions au hackathon restent ouvertes jusqu'au vendredi.
                 </div>
                 <small class="error" data-error-for="participation"></small>
                 <div class="notice-box" style="margin-top:0.75rem;margin-bottom:0;">

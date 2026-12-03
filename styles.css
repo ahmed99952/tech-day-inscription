@@ -154,6 +154,12 @@ textarea { resize: vertical; min-height: 80px; }
 .error { display: block; min-height: 1.2em; font-size: 0.78rem; color: #ff8a8a; margin-top: 0.15rem; }
 .form-actions { margin-top: 1.5rem; }
 .form-note { margin: 1rem 0 0; font-size: 0.8rem; color: #7f8ba8; text-align: center; }
+.closed-notice { text-align: center; padding: 1.5rem 0; }
+.closed-badge { display: inline-block; padding: 0.35rem 0.9rem; border-radius: 999px; background: rgba(255,107,107,0.12); border: 1px solid rgba(255,107,107,0.3); color: #ff9b9b; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.closed-notice h3 { font-size: 1.5rem; margin: 1.25rem 0 0.6rem; }
+.closed-notice > p:not(.form-note) { color: var(--muted); max-width: 34rem; margin: 0 auto 1.5rem; line-height: 1.6; }
+.choice-disabled { opacity: 0.5; cursor: not-allowed; }
+.choice-closed { color: #ff9b9b; font-size: 0.78rem; font-weight: 600; }
 .hidden { display: none !important; }
 
 /* Success */
@@ -271,6 +277,7 @@ textarea { resize: vertical; min-height: 80px; }
 .page-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin: 0; letter-spacing: -0.02em; }
 .notice-box { padding: 1rem 1.25rem; border-radius: 12px; background: rgba(110,231,255,0.08); border: 1px solid rgba(110,231,255,0.2); color: #d7eef5; margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.6; }
 .notice-box strong { color: var(--primary); }
+.notice-box-warning { background: rgba(255,107,107,0.08); border-color: rgba(255,107,107,0.25); color: #ffc9c9; }
 .form-section { margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .form-section:last-of-type { margin-bottom: 1.25rem; }
 .form-section-title { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }

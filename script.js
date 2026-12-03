@@ -104,6 +104,7 @@ function validate(data) {
   else if (!lettersOnly.test(data.organization)) { setError("organization", "L'établissement doit contenir uniquement des lettres."); ok = false; }
 
   if (!data.participation) { setError("participation", "Veuillez choisir un type de participation."); ok = false; }
+  else if (data.participation === "formation") { setError("participation", "Les inscriptions à la formation sont fermées. Inscrivez-vous au hackathon."); ok = false; }
 
   if (data.participation === "hackathon") {
     if (!data.teamName) { setError("teamName", "Le nom de l'équipe est requis."); ok = false; }
